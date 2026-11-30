@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-29T20:18:35.587Z",
-  "snapshotDate": "29 November 2026",
+  "generated": "2026-11-30T07:42:49.839Z",
+  "snapshotDate": "30 November 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
     "tone": "warm",
@@ -15,24 +15,19 @@
       [
         "dry",
         "Drier wet season"
-      ],
-      [
-        "dry",
-        "Positive IOD"
       ]
     ]
   },
   "drivers": [
     {
       "key": "enso",
-      "value": "+3.3°C",
+      "value": "+3.4°C",
       "cls": "s-hot",
       "status": "Very strong El Niño (\"super\") · strengthening",
       "gauge": 95,
       "gcol": "var(--hot)",
-      "src": "NOAA CPC weekly OISSTv2.1 (wksst9120.for) · 1991-2020 base · week centred 18NOV2026",
+      "src": "NOAA CPC weekly OISSTv2.1 (wksst9120.for) · 1991-2020 base · week centred 25NOV2026",
       "hist": [
-        2.8,
         2.8,
         3,
         3.1,
@@ -43,10 +38,11 @@
         3.4,
         3.3,
         3.2,
-        3.3
+        3.3,
+        3.4
       ],
       "basis": "weekly",
-      "asOf": "18NOV2026"
+      "asOf": "25NOV2026"
     },
     {
       "key": "oni",
@@ -457,7 +453,6 @@
   ],
   "nino34history": {
     "labels": [
-      "02SEP",
       "09SEP",
       "16SEP",
       "23SEP",
@@ -468,10 +463,10 @@
       "28OCT",
       "04NOV",
       "11NOV",
-      "18NOV"
+      "18NOV",
+      "25NOV"
     ],
     "values": [
-      2.8,
       2.8,
       3,
       3.1,
@@ -482,7 +477,8 @@
       3.4,
       3.3,
       3.2,
-      3.3
+      3.3,
+      3.4
     ],
     "basis": "weekly"
   },
@@ -533,7 +529,7 @@
       "DMI (IOD)",
       "NOAA OISST (computed)",
       "NOAA PSL monthly",
-      "live",
+      "stale",
       "just now"
     ],
     [
