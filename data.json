@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-02T01:55:12.264Z",
-  "snapshotDate": "2 December 2026",
+  "generated": "2026-12-03T06:51:23.223Z",
+  "snapshotDate": "3 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
     "tone": "warm",
@@ -103,7 +103,6 @@
       "gcol": "var(--dry)",
       "src": "NOAA CPC SOI ×10 (BoM fallback)",
       "hist": [
-        11,
         0,
         11,
         14,
@@ -114,6 +113,7 @@
         -24,
         -11,
         -20,
+        -11,
         -11
       ]
     },
@@ -132,19 +132,14 @@
     },
     {
       "key": "mjo",
-      "value": "Ph 7 · 0.8",
+      "value": "Ph 7 · 0.6",
       "cls": "s-neu",
       "status": "Weak · little MJO influence",
-      "gauge": 36,
+      "gauge": 26.549999999999997,
       "gcol": "var(--neutral)",
       "phase": 7,
-      "amp": 0.8,
+      "amp": 0.59,
       "track": [
-        {
-          "rmm1": 0.182,
-          "rmm2": -0.885,
-          "amp": 0.9
-        },
         {
           "rmm1": 0.338,
           "rmm2": -0.775,
@@ -321,43 +316,48 @@
           "amp": 1.04
         },
         {
-          "rmm1": -0.29,
-          "rmm2": 0.99,
-          "amp": 1.03
+          "rmm1": -0.303,
+          "rmm2": 0.865,
+          "amp": 0.92
         },
         {
-          "rmm1": -0.31,
-          "rmm2": 0.91,
-          "amp": 0.96
+          "rmm1": -0.322,
+          "rmm2": 0.781,
+          "amp": 0.84
         },
         {
-          "rmm1": -0.292,
-          "rmm2": 0.839,
-          "amp": 0.89
+          "rmm1": -0.309,
+          "rmm2": 0.704,
+          "amp": 0.77
         },
         {
-          "rmm1": -0.273,
-          "rmm2": 0.748,
-          "amp": 0.8
+          "rmm1": -0.296,
+          "rmm2": 0.609,
+          "amp": 0.68
+        },
+        {
+          "rmm1": -0.233,
+          "rmm2": 0.539,
+          "amp": 0.59
         }
       ],
-      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-11-26",
-      "asOf": "2026-11-26"
+      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-11-27",
+      "asOf": "2026-11-27"
     },
     {
       "key": "flavor",
-      "value": "Niño4 +1.2 · N1+2 +5.3",
+      "value": "Niño4 +1.4 · N1+2 +5.7",
       "cls": "s-dry",
       "status": "Eastern-Pacific El Niño",
       "gauge": 62,
       "gcol": "var(--dry)",
       "nreg": {
-        "n12": 5.25,
-        "n3": 4.16,
-        "n4": 1.2,
-        "n34": 3.25
+        "n12": 5.68,
+        "n3": 4.41,
+        "n4": 1.36,
+        "n34": 3.2
       },
-      "src": "NOAA CPC OISST monthly Niño regions (sstoi.indices) · Oct 2026"
+      "src": "NOAA CPC OISST monthly Niño regions (sstoi.indices) · Nov 2026"
     },
     {
       "key": "hc",
@@ -384,14 +384,13 @@
     },
     {
       "key": "wind",
-      "value": "-1.0σ",
-      "cls": "s-wet",
-      "status": "Easterly anomaly · La Niña-coupled",
-      "gauge": 30,
-      "gcol": "var(--wet)",
+      "value": "+0.3σ",
+      "cls": "s-neu",
+      "status": "Near-normal trade winds",
+      "gauge": 56,
+      "gcol": "var(--neutral)",
       "src": "NOAA CPC 850 hPa zonal wind, W Pacific (wpac850) · standardised",
       "hist": [
-        0.7,
         1.2,
         -0.8,
         0.6,
@@ -402,19 +401,19 @@
         -2,
         -2,
         -1.8,
-        -1
+        -1,
+        0.3
       ]
     },
     {
       "key": "olr",
-      "value": "-1.0σ",
+      "value": "-1.3σ",
       "cls": "s-dry",
       "status": "Enhanced convection at dateline · El Niño-coupled",
-      "gauge": 70,
+      "gauge": 76,
       "gcol": "var(--dry)",
       "src": "NOAA CPC OLR at the dateline (olr) · standardised",
       "hist": [
-        0.5,
         1.1,
         0.5,
         1.2,
@@ -425,7 +424,8 @@
         -1.2,
         -1,
         -1,
-        -1
+        -1,
+        -1.3
       ]
     }
   ],
