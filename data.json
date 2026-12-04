@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-03T06:51:23.223Z",
-  "snapshotDate": "3 December 2026",
+  "generated": "2026-12-04T07:41:59.800Z",
+  "snapshotDate": "4 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
     "tone": "warm",
@@ -50,14 +50,13 @@
     },
     {
       "key": "oni",
-      "value": "+2.51°C",
+      "value": "+2.73°C",
       "cls": "s-hot",
       "status": "Very strong El Niño (\"super\")",
       "gauge": 95,
       "gcol": "var(--hot)",
       "src": "NOAA CPC ONI (oni.ascii.txt) · 3-month running mean",
       "hist": [
-        -0.57,
         -0.61,
         -0.6,
         -0.39,
@@ -68,19 +67,19 @@
         1.39,
         1.8,
         2.16,
-        2.51
+        2.51,
+        2.73
       ]
     },
     {
       "key": "roni",
-      "value": "+2.01°C",
+      "value": "+2.15°C",
       "cls": "s-hot",
       "status": "Very strong El Niño (\"super\")",
       "gauge": 95,
       "gcol": "var(--hot)",
       "src": "NOAA CPC RONI (RONI.ascii.txt) · relative to tropical mean",
       "hist": [
-        -0.93,
         -0.98,
         -1.04,
         -0.91,
@@ -91,7 +90,8 @@
         0.97,
         1.36,
         1.69,
-        2.01
+        2.01,
+        2.15
       ]
     },
     {
@@ -119,37 +119,27 @@
     },
     {
       "key": "iod",
-      "value": "+0.69°C",
+      "value": "+0.68°C",
       "cls": "s-dry",
       "status": "Positive IOD · drier for SE Asia",
-      "gauge": 84.46563829787232,
+      "gauge": 84.22500000000005,
       "gcol": "var(--dry)",
-      "src": "DMI computed from NOAA OISST — 2026-11-28 (nrt/coastwatch)",
+      "src": "DMI computed from NOAA OISST — 2026-12-02 (nrt/coastwatch)",
       "hist": [],
-      "asOf": "2026-11-28",
+      "asOf": "2026-12-02",
       "adviceOk": true,
       "computed": true
     },
     {
       "key": "mjo",
-      "value": "Ph 7 · 0.6",
+      "value": "Ph 7 · 0.5",
       "cls": "s-neu",
       "status": "Weak · little MJO influence",
-      "gauge": 26.549999999999997,
+      "gauge": 22.5,
       "gcol": "var(--neutral)",
       "phase": 7,
-      "amp": 0.59,
+      "amp": 0.5,
       "track": [
-        {
-          "rmm1": 0.338,
-          "rmm2": -0.775,
-          "amp": 0.85
-        },
-        {
-          "rmm1": 0.592,
-          "rmm2": -0.687,
-          "amp": 0.91
-        },
         {
           "rmm1": 0.87,
           "rmm2": -0.594,
@@ -321,28 +311,38 @@
           "amp": 0.92
         },
         {
-          "rmm1": -0.322,
-          "rmm2": 0.781,
-          "amp": 0.84
+          "rmm1": -0.35,
+          "rmm2": 0.733,
+          "amp": 0.81
         },
         {
-          "rmm1": -0.309,
-          "rmm2": 0.704,
-          "amp": 0.77
+          "rmm1": -0.346,
+          "rmm2": 0.673,
+          "amp": 0.76
         },
         {
-          "rmm1": -0.296,
-          "rmm2": 0.609,
-          "amp": 0.68
+          "rmm1": -0.334,
+          "rmm2": 0.604,
+          "amp": 0.69
         },
         {
-          "rmm1": -0.233,
-          "rmm2": 0.539,
-          "amp": 0.59
+          "rmm1": -0.284,
+          "rmm2": 0.561,
+          "amp": 0.63
+        },
+        {
+          "rmm1": -0.305,
+          "rmm2": 0.49,
+          "amp": 0.58
+        },
+        {
+          "rmm1": -0.338,
+          "rmm2": 0.374,
+          "amp": 0.5
         }
       ],
-      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-11-27",
-      "asOf": "2026-11-27"
+      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-11-29",
+      "asOf": "2026-11-29"
     },
     {
       "key": "flavor",
