@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T01:44:56.502Z",
+  "generated": "2026-12-08T18:00:04.719Z",
   "snapshotDate": "8 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -128,29 +128,14 @@
     },
     {
       "key": "mjo",
-      "value": "Ph 7 · 0.8",
+      "value": "Ph 7 · 1.0",
       "cls": "s-neu",
       "status": "Weak · little MJO influence",
-      "gauge": 34.2,
+      "gauge": 43.65,
       "gcol": "var(--neutral)",
       "phase": 7,
-      "amp": 0.76,
+      "amp": 0.97,
       "track": [
-        {
-          "rmm1": 1.138,
-          "rmm2": -0.506,
-          "amp": 1.25
-        },
-        {
-          "rmm1": 1.242,
-          "rmm2": -0.401,
-          "amp": 1.31
-        },
-        {
-          "rmm1": 1.312,
-          "rmm2": -0.361,
-          "amp": 1.36
-        },
         {
           "rmm1": 1.33,
           "rmm2": -0.33,
@@ -317,28 +302,43 @@
           "amp": 0.7
         },
         {
-          "rmm1": -0.424,
-          "rmm2": 0.533,
-          "amp": 0.68
+          "rmm1": -0.45,
+          "rmm2": 0.55,
+          "amp": 0.71
         },
         {
-          "rmm1": -0.454,
-          "rmm2": 0.468,
-          "amp": 0.65
+          "rmm1": -0.528,
+          "rmm2": 0.523,
+          "amp": 0.74
         },
         {
-          "rmm1": -0.5,
-          "rmm2": 0.465,
-          "amp": 0.68
+          "rmm1": -0.586,
+          "rmm2": 0.472,
+          "amp": 0.75
         },
         {
-          "rmm1": -0.455,
-          "rmm2": 0.604,
-          "amp": 0.76
+          "rmm1": -0.562,
+          "rmm2": 0.576,
+          "amp": 0.8
+        },
+        {
+          "rmm1": -0.553,
+          "rmm2": 0.682,
+          "amp": 0.88
+        },
+        {
+          "rmm1": -0.555,
+          "rmm2": 0.731,
+          "amp": 0.92
+        },
+        {
+          "rmm1": -0.632,
+          "rmm2": 0.734,
+          "amp": 0.97
         }
       ],
-      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-12-01",
-      "asOf": "2026-12-01"
+      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-12-04",
+      "asOf": "2026-12-04"
     },
     {
       "key": "flavor",
