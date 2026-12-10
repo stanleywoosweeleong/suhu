@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-09T20:28:54.681Z",
-  "snapshotDate": "9 December 2026",
+  "generated": "2026-12-10T14:06:01.572Z",
+  "snapshotDate": "10 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
     "tone": "warm",
@@ -542,11 +542,11 @@
   ],
   "outlook": {
     "status": "El Niño Advisory",
-    "synopsis": "El Niño continues to strengthen, with a strong-to-very strong El Niño likely through January-March 2027 (remaining greater than a 79% chance).",
-    "synopsisZh": "厄尔尼诺持续强化，到2027年1月至3月可能出现强烈到非常强烈的厄尔尼诺(仍有超过79%的可能性)。",
-    "synopsisMs": "El Niño terus mengukuh, dengan El Niño yang kuat hingga sangat kuat mungkin sehingga Januari-Mac 2027 (kemungkinan kekal di atas 79%).",
-    "issued": "12 November 2026",
-    "next": "10 December 2026",
+    "synopsis": "A strong-to-very strong El Niño is likely through January-March 2027 (remaining greater than an 81% chance), before weakening through the Northern Hemisphere spring.",
+    "synopsisZh": "一个强烈到非常强烈的厄尔尼诺可能是2027年1月至3月(仍然超过81%的可能性),然后通过北半球的春天减弱。",
+    "synopsisMs": "El Niño yang kuat hingga sangat kuat mungkin berlaku sehingga Januari-Mac 2027 (kemungkinan kekal di atas 81%), sebelum melemah melalui musim bunga Hemisfer Utara.",
+    "issued": "10 December 2026",
+    "next": "14 January 2027",
     "via": "proxy"
   }
 }
