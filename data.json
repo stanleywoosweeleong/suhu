@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T12:24:12.306Z",
+  "generated": "2026-12-18T21:53:08.104Z",
   "snapshotDate": "18 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -128,19 +128,14 @@
     },
     {
       "key": "mjo",
-      "value": "Ph 1 · 1.2",
+      "value": "Ph 1 · 1.0",
       "cls": "s-dry",
       "status": "Active · suppressed over Maritime Continent",
-      "gauge": 55.35,
+      "gauge": 45,
       "gcol": "var(--dry)",
       "phase": 1,
-      "amp": 1.23,
+      "amp": 1,
       "track": [
-        {
-          "rmm1": 0.302,
-          "rmm2": -0.345,
-          "amp": 0.46
-        },
         {
           "rmm1": 0.352,
           "rmm2": -0.424,
@@ -317,28 +312,33 @@
           "amp": 1.24
         },
         {
-          "rmm1": -1.222,
-          "rmm2": -0.162,
-          "amp": 1.23
+          "rmm1": -1.102,
+          "rmm2": -0.168,
+          "amp": 1.12
         },
         {
-          "rmm1": -1.205,
+          "rmm1": -1.072,
+          "rmm2": -0.185,
+          "amp": 1.09
+        },
+        {
+          "rmm1": -1.029,
+          "rmm2": -0.155,
+          "amp": 1.04
+        },
+        {
+          "rmm1": -1.033,
           "rmm2": -0.182,
-          "amp": 1.22
+          "amp": 1.05
         },
         {
-          "rmm1": -1.178,
-          "rmm2": -0.147,
-          "amp": 1.19
-        },
-        {
-          "rmm1": -1.214,
-          "rmm2": -0.18,
-          "amp": 1.23
+          "rmm1": -0.988,
+          "rmm2": -0.156,
+          "amp": 1
         }
       ],
-      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-12-13",
-      "asOf": "2026-12-13"
+      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-12-14",
+      "asOf": "2026-12-14"
     },
     {
       "key": "flavor",
