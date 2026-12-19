@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19T16:51:48.308Z",
+  "generated": "2026-12-19T21:06:08.350Z",
   "snapshotDate": "19 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -115,14 +115,14 @@
     },
     {
       "key": "iod",
-      "value": "+0.11°C",
+      "value": "+0.02°C",
       "cls": "s-neu",
       "status": "Neutral",
-      "gauge": 55.25648936170213,
+      "gauge": 50.9886170212766,
       "gcol": "var(--neutral)",
-      "src": "DMI computed from NOAA OISST — 2026-12-17 (nrt/coastwatch)",
+      "src": "DMI computed from NOAA OISST — 2026-12-18 (nrt/coastwatch)",
       "hist": [],
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "adviceOk": true,
       "computed": true
     },
