@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-20T17:06:30.528Z",
+  "generated": "2026-12-20T21:22:23.538Z",
   "snapshotDate": "20 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -357,14 +357,13 @@
     },
     {
       "key": "hc",
-      "value": "+2.8",
+      "value": "+1.5",
       "cls": "s-dry",
       "status": "Strongly recharged · El Niño-favourable",
-      "gauge": 100,
+      "gauge": 80.37004,
       "gcol": "var(--dry)",
       "src": "NOAA PMEL TAO — warm water volume (wwv.dat) · ×10^14 m³",
       "hist": [
-        -0.16,
         0.2,
         1.02,
         1.49,
@@ -375,7 +374,8 @@
         3.24,
         3.46,
         3.16,
-        2.84
+        2.84,
+        1.52
       ]
     },
     {
