@@ -38,7 +38,7 @@ Nothing runs on your machine. It's Node, not Python. And it's all free.
 ### 3. Turn on the data pipeline
 - The workflow in `.github/workflows/update-data.yml` runs automatically every 6 hours.
 - Repo → **Actions** tab → enable workflows → click **Update SUHU data → Run workflow** once to test.
-- It fetches **all four drivers live** — Niño 3.4 (NOAA CPC), SOI (BoM Troup), DMI/IOD (NOAA PSL), MJO/RMM (BoM) — and rewrites `data.json`. Any feed that fails keeps its last value and is flagged "stale".
+- It fetches **all four drivers live** — Niño 3.4 (NOAA CPC), SOI (BoM Troup), DMI/IOD (computed from NOAA OISST), MJO/RMM (BoM) — and rewrites `data.json`. Any feed that fails keeps its last value and is flagged "stale".
 
 ### 4. Install the app
 - Open the Pages URL on your phone → browser menu → **Add to Home Screen**.
