@@ -8,7 +8,8 @@
  *   • Niño 3.4  — NOAA CPC WEEKLY OISSTv2.1 (wksst9120.for), 1991-2020 base.
  *                 Fallback: CPC ERSSTv5 monthly Niño regions (same base).
  *   • SOI       — Australia BoM Troup SOI (monthly plain text)
- *   • DMI (IOD) — NOAA PSL HadISST Dipole Mode Index (monthly)
+ *   • DMI (IOD) — computed daily from NOAA OISST (NCEI, then CoastWatch ERDDAP);
+ *                 NOAA PSL HadISST monthly index as last resort
  *   • MJO (RMM) — Australia BoM real-time RMM series (daily)
  *
  * Anything that fails keeps its previous value and is flagged "stale".
@@ -503,13 +504,38 @@ const DMI_SOURCES = [
 // below runs two to three months behind. It will differ slightly from BoM's
 // published figure (different analysis, different baseline), so the card says
 // it is computed and the sign and the +/-0.4 crossings are what to read.
+// WHERE THE GRID COMES FROM, and why the producer's own server goes first.
+//
+// Until Dec 2026 the only two hosts here were coastwatch and upwell. Those are
+// two names for ERDDAP servers that share one IP BLACKLIST, so they were never
+// independent of each other. GitHub lends each run a random shared address, and
+// some of those addresses are on the list because of other people's traffic.
+// About one run in three (19 of 53 in December) drew a blocked address and got, from both hosts:
+//
+//   HTTP 403 "Your IP address is on this ERDDAP's request blacklist."
+//
+// Checked 27 Dec 2026 from several runners: blocked ones stayed blocked on
+// every retry over seven minutes, so waiting does not help. The same runners
+// could read the same daily file from NCEI, the NOAA centre that makes OISST.
+// Same file, same grid cells, same answer (+0.20 for 25 Dec from all three).
+//
+// So: NCEI first, ERDDAP as a real second route, then the two-week-old final
+// product. Every refusal is logged -- it used to be swallowed, which is why the
+// log blamed the monthly file ("DMI chain stale") instead of the 403.
+const NCEI_OISST = 'https://www.ncei.noaa.gov/thredds/dodsC/OisstBase/NetCDF/V2.1/AVHRR/';
+const NCEI_BACK_DAYS = 10;     // how far back to look for the newest daily file
 const OISST_HOSTS = [
-  'https://coastwatch.pfeg.noaa.gov/erddap/griddap/',
-  'https://upwell.pfeg.noaa.gov/erddap/griddap/',
+  { name: 'coastwatch', base: 'https://coastwatch.pfeg.noaa.gov/erddap/griddap/' },
+  { name: 'upwell',     base: 'https://upwell.pfeg.noaa.gov/erddap/griddap/' },
 ];
-const OISST_SETS = ['ncdcOisst21NrtAgg', 'ncdcOisst21Agg'];
+const OISST_SETS = [
+  { name: 'nrt',   id: 'ncdcOisst21NrtAgg' },
+  { name: 'final', id: 'ncdcOisst21Agg' },
+];
 const DMI_WEST = { latS: -10, latN: 10, lonW: 50,  lonE: 70  };
 const DMI_EAST = { latS: -10, latN:  0, lonW: 90,  lonE: 110 };
+
+const pause = { ms: (n) => new Promise(r => setTimeout(r, n)) };   // swapped out by the tests
 
 function dmiBoxMean(rows, box) {
   let sum = 0, n = 0;
@@ -521,43 +547,125 @@ function dmiBoxMean(rows, box) {
   return n ? { mean: sum / n, cells: n } : null;
 }
 
-async function computeDMI() {
-  // One request spans both boxes. ERDDAP rate-limits, so keep it to one.
-  const q = 'anom[(last)][(0.0)][(-10):8:(10)][(50):8:(110)]';
-  for (const set of OISST_SETS) {
-    for (const host of OISST_HOSTS) {
-      try {
-        const csv = await getText(host + set + '.csv0?' + encodeURIComponent(q));
-        const rows = [];
-        let date = null;
-        for (const line of csv.split(/\r?\n/)) {
-          const c = line.split(',');
-          if (c.length < 5) continue;
-          if (!date) date = c[0].slice(0, 10);
-          const lat = +c[2], lon = +c[3], v = parseFloat(c[4]);
-          // -9.99 is the dataset fill value: land, not a cold anomaly.
-          if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(v) || v <= -9.98) continue;
-          rows.push({ lat, lon, v });
-        }
-        const w = dmiBoxMean(rows, DMI_WEST), e = dmiBoxMean(rows, DMI_EAST);
-        // Too few ocean cells means the query came back wrong, not that the
-        // Indian Ocean is small. Refuse rather than average over a handful.
-        if (!w || !e || w.cells < 20 || e.cells < 20) continue;
-        return { value: w.mean - e.mean, west: w.mean, east: e.mean,
-                 cells: w.cells + e.cells, date,
-                 source: set.indexOf('Nrt') > -1 ? 'nrt' : 'final',
-                 host: host.indexOf('upwell') > -1 ? 'upwell' : 'coastwatch' };
-      } catch (e) { /* try the next dataset/host */ }
+function dmiFromRows(rows, date, source, host) {
+  const w = dmiBoxMean(rows, DMI_WEST), e = dmiBoxMean(rows, DMI_EAST);
+  // Too few ocean cells means the query came back wrong or the day is still
+  // blank, not that the Indian Ocean is small. Refuse rather than average over
+  // a handful.
+  if (!w || !e || w.cells < 20 || e.cells < 20) {
+    throw new Error('too few ocean cells (west ' + (w ? w.cells : 0) + ', east ' + (e ? e.cells : 0) + ')');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error('no date in the reply');
+  return { value: w.mean - e.mean, west: w.mean, east: e.mean, cells: w.cells + e.cells, date, source, host };
+}
+
+// ERDDAP .csv0: time, depth, lat, lon, anom
+function parseErddapGrid(csv) {
+  const rows = [];
+  let date = null;
+  for (const line of csv.split(/\r?\n/)) {
+    const c = line.split(',');
+    if (c.length < 5) continue;
+    if (!date) date = c[0].slice(0, 10);
+    const lat = +c[2], lon = +c[3], v = parseFloat(c[4]);
+    // -9.99 is the dataset fill value: land, not a cold anomaly.
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(v) || v <= -9.98) continue;
+    rows.push({ lat, lon, v });
+  }
+  return { rows, date };
+}
+
+// THREDDS/OPeNDAP .ascii of one daily OISST file. Anomalies are packed Int16
+// in hundredths of a degree (199 = +1.99), fill -999. The date is read from the
+// file's own time value (days since 1978-01-01 12:00), never from the URL.
+function parseThreddsGrid(txt) {
+  if (!/Int16\s+anom\[/.test(txt)) throw new Error('unexpected layout (anom is not packed Int16)');
+  const list = (name) => {
+    const m = new RegExp('^anom\\.' + name + '\\[\\d+\\]\\s*\\r?\\n([^\\r\\n]+)', 'm').exec(txt);
+    if (!m) throw new Error('no ' + name + ' axis in the reply');
+    return m[1].split(',').map(Number);
+  };
+  const lats = list('lat'), lons = list('lon'), day = list('time')[0];
+  const rows = [];
+  for (const m of txt.matchAll(/^\[0\]\[0\]\[(\d+)\],\s*(.+)$/gm)) {
+    const vals = m[2].split(',').map(Number);
+    if (vals.length !== lons.length || !(+m[1] < lats.length)) throw new Error('grid does not match its axes');
+    vals.forEach((raw, i) => {
+      if (Number.isFinite(raw) && raw > -998) rows.push({ lat: lats[+m[1]], lon: lons[i], v: raw / 100 });
+    });
+  }
+  const date = Number.isFinite(day) ? new Date(Date.UTC(1978, 0, 1) + Math.floor(day) * 86400000).toISOString().slice(0, 10) : null;
+  return { rows, date };
+}
+
+// A hiccup (timeout, 5xx, dropped connection) is worth another try. "Not there"
+// and "not allowed" are answers, and asking again will not change them.
+async function getTextRetry(url, waits = [5000, 15000]) {
+  for (let i = 0; ; i++) {
+    try { return await getText(url); }
+    catch (e) {
+      if (/^HTTP 4/.test(e.message) || i >= waits.length) throw e;
+      await pause.ms(waits[i]);
     }
   }
-  return null;
+}
+
+// Newest daily file on NCEI. Yesterday's appears about 14:30 UTC, so a 404 just
+// means "step back a day"; so does a day that is posted but still blank.
+async function dmiFromNcei(now = Date.now()) {
+  // Rows 320..400 step 8 = 9.875S..10.125N, columns 200..440 step 8 = 50.125..110.125E:
+  // exactly the cells the ERDDAP query below returns.
+  const q = encodeURIComponent('anom[0:1:0][0:1:0][320:8:400][200:8:440]');
+  let why = 'no file';
+  for (let back = 1; back <= NCEI_BACK_DAYS; back++) {
+    const ymd = new Date(now - back * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+    let txt;
+    try { txt = await getTextRetry(NCEI_OISST + ymd.slice(0, 6) + '/oisst-avhrr-v02r01.' + ymd + '_preliminary.nc.ascii?' + q); }
+    catch (e) { if (e.message === 'HTTP 404') continue; throw e; }
+    const g = parseThreddsGrid(txt);
+    try { return dmiFromRows(g.rows, g.date, 'nrt', 'ncei'); }
+    catch (e) { why = ymd + ': ' + e.message; }
+  }
+  throw new Error('nothing usable in the last ' + NCEI_BACK_DAYS + ' days (' + why + ')');
+}
+
+// Returns { dmi, tried }: `tried` says why each source before it was passed over.
+async function computeDMI() {
+  const tried = [];
+  const skip = (tag, e) => {
+    const line = tag + ': ' + e.message;
+    tried.push(line);
+    console.warn('WARN DMI source ' + line);
+  };
+  try { return { dmi: await dmiFromNcei(), tried }; }
+  catch (e) { skip('nrt/ncei', e); }
+
+  // One request spans both boxes. ERDDAP rate-limits, so keep it to one.
+  const q = encodeURIComponent('anom[(last)][(0.0)][(-10):8:(10)][(50):8:(110)]');
+  for (const set of OISST_SETS) {
+    for (const host of OISST_HOSTS) {
+      const tag = set.name + '/' + host.name;
+      try {
+        const g = parseErddapGrid(await getText(host.base + set.id + '.csv0?' + q));
+        return { dmi: dmiFromRows(g.rows, g.date, set.name, host.name), tried };
+      } catch (e) {
+        skip(tag, e);
+        // Blocked address: the hosts share one blacklist, so the rest will say
+        // the same, and more requests from a blocked address only look worse.
+        if (e.message === 'HTTP 403') return { dmi: null, tried };
+      }
+    }
+  }
+  return { dmi: null, tried };
 }
 
 async function fetchDMI() {
   // PRIMARY: our own weekly DMI from OISST. See computeDMI above for why the
   // BoM scrape was removed rather than repaired.
+  let tried = [];
   try {
-    const d = await computeDMI();
+    const r = await computeDMI(), d = r.dmi;
+    tried = r.tried;
     if (d) {
       const age = ageDays(Date.parse(d.date + 'T12:00:00Z'));
       if (age <= MAX_AGE_DAYS.iodWeekly) {
@@ -569,9 +677,13 @@ async function fetchDMI() {
           hist: []
         }, srcNames: ['NOAA OISST (computed)', 'NOAA PSL monthly'] };
       }
+      tried.push('computed DMI ' + d.date + ' is ' + age + 'd old');
       console.warn('WARN computed DMI ' + d.date + ' is ' + age + 'd old \u2014 trying the monthly chain');
     }
-  } catch (e) { /* fall through to the monthly chain */ }
+  } catch (e) { tried.push(e.message); console.warn('WARN computed DMI failed: ' + e.message); }
+  // If the monthly chain fails as well, the error must name the daily failure
+  // too: that one is the fault to fix, the monthly file is only the last resort.
+  const daily = tried.length ? ' | daily OISST: ' + tried.join('; ') : '';
   let best, used, txtUsed;
   for (const s of DMI_SOURCES) {
     try {
@@ -580,7 +692,7 @@ async function fetchDMI() {
       if (parsed) { best = parsed; used = s.name; txtUsed = t; break; }
     } catch (e) { /* source down or unparsable — try the next one */ }
   }
-  if (!best) throw new Error('all DMI sources failed');
+  if (!best) throw new Error('all DMI sources failed' + daily);
   // Same gate on the fallback, but calibrated to what a monthly source actually
   // does. Past iodMonthly we presume it has died and throw; between
   // iodMonthlyAdvice and iodMonthly the value is real but too far back to drive
@@ -588,7 +700,7 @@ async function fetchDMI() {
   const ym = best.year + '-' + String(best.month).padStart(2, '0');
   const mAge = ageDays(Date.UTC(best.year, best.month - 1, 15));
   if (mAge > MAX_AGE_DAYS.iodMonthly) {
-    throw new Error('DMI chain stale: newest month ' + ym + ' is ' + mAge + 'd old (limit ' + MAX_AGE_DAYS.iodMonthly + 'd)');
+    throw new Error('DMI chain stale: newest month ' + ym + ' is ' + mAge + 'd old (limit ' + MAX_AGE_DAYS.iodMonthly + 'd)' + daily);
   }
   const adviceOk = mAge <= MAX_AGE_DAYS.iodMonthlyAdvice;
   if (!adviceOk) {
@@ -814,13 +926,30 @@ async function fetchOutlook() {
 }
 
 const FAILED_ROWS = new Set();   // rows that failed during this run
+const LAST_OK = new Map();       // row -> its last refresh before this run
+let PREV_GENERATED = null;       // when the previous run wrote data.json
+
+function agoText(iso) {
+  const h = (Date.now() - Date.parse(iso)) / 3600000;
+  if (!Number.isFinite(h) || h < 0) return '\u2014';
+  return h < 48 ? Math.max(1, Math.round(h)) + ' h ago' : Math.round(h / 24) + ' d ago';
+}
+
+// row = [indicator, primary, fallback, status, updated, lastOk]
+// `lastOk` is the time this feed last refreshed. Without it a failed row kept
+// saying "just now" next to its stale dot, which is the one thing it was not.
 function setSource(data, name, ok, names) {
   const row = data.sources.find(s => s[0].startsWith(name));
   if (!row) { console.warn('WARN no source row for "' + name + '"'); return; }
   if (!ok) FAILED_ROWS.add(row);
   else if (FAILED_ROWS.has(row)) return;   // a shared row stays stale if any of its feeds failed
+  if (!row[5] && row[3] === 'live') row[5] = PREV_GENERATED;
+  // Rows shared by several feeds: if one succeeded and a later one failed, the
+  // row as a whole last refreshed before this run.
+  if (!LAST_OK.has(row)) LAST_OK.set(row, row[5]);
   row[3] = ok ? 'live' : 'stale';
-  if (ok) row[4] = 'just now';
+  row[5] = ok ? new Date().toISOString() : LAST_OK.get(row);
+  row[4] = ok ? 'just now' : agoText(row[5]);
   if (names) { if (names[0]) row[1] = names[0]; if (names[1] !== undefined) row[2] = names[1]; }
 }
 
@@ -929,6 +1058,7 @@ function applyNarrative(data, anom, dmi, month, trend) {
 async function main() {
   const data = JSON.parse(fs.readFileSync(OUT, 'utf8'));
   const now = new Date();
+  PREV_GENERATED = data.generated;
   data.generated = now.toISOString();
   data.snapshotDate = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -997,4 +1127,4 @@ if (require.main === module) {
   main().catch(e => { console.error('fatal', e); process.exit(1); });
 }
 
-module.exports = { fetchOutlook, latestMonthly, latestCpcStd, parseWeeklyNino, parseErsstNino, buildNinoCard, weekTs, classifyNino, classifySOI, classifyDMI, classifyMJO, classifyWWV, classifyWind, classifyOLR, classifyFlavor, fmt };
+module.exports = { main, fetchDMI, computeDMI, dmiFromNcei, parseThreddsGrid, parseErddapGrid, setSource, pause, fetchOutlook, latestMonthly, latestCpcStd, parseWeeklyNino, parseErsstNino, buildNinoCard, weekTs, classifyNino, classifySOI, classifyDMI, classifyMJO, classifyWWV, classifyWind, classifyOLR, classifyFlavor, fmt };
