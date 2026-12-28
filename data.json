@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T05:49:37.380Z",
+  "generated": "2026-12-28T16:07:30.273Z",
   "snapshotDate": "28 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -26,9 +26,8 @@
       "status": "Very strong El Niño (\"super\") · holding steady",
       "gauge": 95,
       "gcol": "var(--hot)",
-      "src": "NOAA CPC weekly OISSTv2.1 (wksst9120.for) · 1991-2020 base · week centred 16DEC2026",
+      "src": "NOAA CPC weekly OISSTv2.1 (wksst9120.for) · 1991-2020 base · week centred 23DEC2026",
       "hist": [
-        3.2,
         3.2,
         3.2,
         3.3,
@@ -39,10 +38,11 @@
         3.4,
         3.5,
         3.6,
+        3.6,
         3.6
       ],
       "basis": "weekly",
-      "asOf": "16DEC2026"
+      "asOf": "23DEC2026"
     },
     {
       "key": "oni",
@@ -115,14 +115,14 @@
     },
     {
       "key": "iod",
-      "value": "+0.13°C",
+      "value": "+0.00°C",
       "cls": "s-neu",
       "status": "Neutral",
-      "gauge": 56.44287234042553,
+      "gauge": 50.15808510638298,
       "gcol": "var(--neutral)",
-      "src": "DMI computed from NOAA OISST — 2026-12-26 (nrt/ncei)",
+      "src": "DMI computed from NOAA OISST — 2026-12-27 (nrt/ncei)",
       "hist": [],
-      "asOf": "2026-12-26",
+      "asOf": "2026-12-27",
       "adviceOk": true,
       "computed": true
     },
@@ -453,7 +453,6 @@
   ],
   "nino34history": {
     "labels": [
-      "30SEP",
       "07OCT",
       "14OCT",
       "21OCT",
@@ -464,10 +463,10 @@
       "25NOV",
       "02DEC",
       "09DEC",
-      "16DEC"
+      "16DEC",
+      "23DEC"
     ],
     "values": [
-      3.2,
       3.2,
       3.2,
       3.3,
@@ -477,6 +476,7 @@
       3.3,
       3.4,
       3.5,
+      3.6,
       3.6,
       3.6
     ],
@@ -489,7 +489,7 @@
       "NOAA PSL · BoM",
       "live",
       "just now",
-      "2026-12-28T05:49:38.570Z"
+      "2026-12-28T16:07:31.821Z"
     ],
     [
       "ENSO flavor (EP/CP)",
@@ -497,7 +497,7 @@
       "NOAA CPC ERSSTv5",
       "live",
       "just now",
-      "2026-12-28T05:49:38.649Z"
+      "2026-12-28T16:07:31.928Z"
     ],
     [
       "Heat content (WWV)",
@@ -505,7 +505,7 @@
       "T300",
       "live",
       "just now",
-      "2026-12-28T05:49:38.908Z"
+      "2026-12-28T16:07:32.045Z"
     ],
     [
       "SOI",
@@ -513,7 +513,7 @@
       "NOAA CPC",
       "live",
       "just now",
-      "2026-12-28T05:49:39.474Z"
+      "2026-12-28T16:07:32.719Z"
     ],
     [
       "Trade winds (850 hPa)",
@@ -521,7 +521,7 @@
       "CDAS reanalysis",
       "live",
       "just now",
-      "2026-12-28T05:49:39.541Z"
+      "2026-12-28T16:07:32.826Z"
     ],
     [
       "OLR (dateline)",
@@ -529,7 +529,7 @@
       "NOAA PSL",
       "live",
       "just now",
-      "2026-12-28T05:49:39.622Z"
+      "2026-12-28T16:07:32.934Z"
     ],
     [
       "DMI (IOD)",
@@ -537,7 +537,7 @@
       "NOAA PSL monthly",
       "live",
       "just now",
-      "2026-12-28T05:49:40.510Z"
+      "2026-12-28T16:07:34.104Z"
     ],
     [
       "MJO (RMM)",
@@ -545,7 +545,7 @@
       "Australia BoM RMM",
       "live",
       "just now",
-      "2026-12-28T05:49:40.765Z"
+      "2026-12-28T16:07:34.411Z"
     ]
   ],
   "outlook": {
