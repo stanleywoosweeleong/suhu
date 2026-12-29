@@ -1,35 +1,35 @@
 {
-  "generated": "2026-12-28T22:49:29.238Z",
+  "generated": "2026-12-29T07:30:16.680Z",
   "source": "NASA FIRMS VIIRS — highest of NOAA-20 / S-NPP / NOAA-21",
   "day_range": 2,
-  "frame": "2026-12-28",
+  "frame": "2026-12-29",
   "regions": [
     {
       "name": "Sumatra",
-      "count": 18,
+      "count": 14,
       "stale": false,
-      "asOf": "2026-12-28T22:49:22.894Z"
+      "asOf": "2026-12-29T07:30:10.543Z"
     },
     {
       "name": "Kalimantan",
-      "count": 63,
+      "count": 25,
       "stale": false,
-      "asOf": "2026-12-28T22:49:22.894Z"
+      "asOf": "2026-12-29T07:30:10.543Z"
     },
     {
       "name": "Peninsular Malaysia",
-      "count": 5,
+      "count": 1,
       "stale": false,
-      "asOf": "2026-12-28T22:49:22.894Z"
+      "asOf": "2026-12-29T07:30:10.543Z"
     },
     {
       "name": "Sarawak / Sabah",
-      "count": 98,
+      "count": 45,
       "stale": false,
-      "asOf": "2026-12-28T22:49:22.894Z"
+      "asOf": "2026-12-29T07:30:10.543Z"
     }
   ],
-  "total": 118,
+  "total": 61,
   "partial": false,
-  "oldestAsOf": "2026-12-28T22:49:22.894Z"
+  "oldestAsOf": "2026-12-29T07:30:10.543Z"
 }
