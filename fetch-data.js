@@ -1054,6 +1054,24 @@ function applyNarrative(data, anom, dmi, month, trend) {
   data.regions = regions;
 }
 
+// ---- second chance for the IOD --------------------------------------------
+// The next scheduled run is 6 to 9 hours away, so one bad minute at NOAA used
+// to leave the IOD stale for most of a day. On 29 Dec 2026 at 14:52 UTC both
+// NOAA centres were unreachable for under two minutes of trying, then the next
+// run was fine. So a failed IOD gets two more tries later in the same run. If
+// those fail as well the row stays stale, as it should.
+const IOD_LATER_TRIES_MIN = [5, 15];
+async function retryIodLater(data) {
+  const row = data.sources.find(s => s[0].startsWith('DMI'));
+  for (const min of IOD_LATER_TRIES_MIN) {
+    if (!row || !FAILED_ROWS.has(row)) return;
+    console.warn('WARN iod: trying again in ' + min + ' min');
+    await pause.ms(min * 60000);
+    FAILED_ROWS.delete(row);
+    await runDriver(data, 'iod', 'DMI', fetchDMI);
+  }
+}
+
 // ---- main -----------------------------------------------------------------
 async function main() {
   const data = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -1091,6 +1109,8 @@ async function main() {
     console.log('OK  outlook: ' + data.outlook.status + ' (' + data.outlook.issued + ', next ' + data.outlook.next + ', via ' + data.outlook.via + ')');
   } catch (e) { console.error('ERR outlook failed, keeping last value: ' + e.message); }
 
+  await retryIodLater(data);   // before the narrative, which uses the IOD
+
   // National narrative from the live ENSO sign + IOD + monsoon month
   try {
     const h = data.nino34history;
@@ -1127,4 +1147,4 @@ if (require.main === module) {
   main().catch(e => { console.error('fatal', e); process.exit(1); });
 }
 
-module.exports = { main, fetchDMI, computeDMI, dmiFromNcei, parseThreddsGrid, parseErddapGrid, setSource, pause, fetchOutlook, latestMonthly, latestCpcStd, parseWeeklyNino, parseErsstNino, buildNinoCard, weekTs, classifyNino, classifySOI, classifyDMI, classifyMJO, classifyWWV, classifyWind, classifyOLR, classifyFlavor, fmt };
+module.exports = { main, runDriver, retryIodLater, fetchDMI, computeDMI, dmiFromNcei, parseThreddsGrid, parseErddapGrid, setSource, pause, fetchOutlook, latestMonthly, latestCpcStd, parseWeeklyNino, parseErsstNino, buildNinoCard, weekTs, classifyNino, classifySOI, classifyDMI, classifyMJO, classifyWWV, classifyWind, classifyOLR, classifyFlavor, fmt };

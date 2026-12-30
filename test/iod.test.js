@@ -97,3 +97,41 @@ test('a failed row says when it last refreshed, never "just now"', () => {
   M.setSource(shared, 'Niño', true); M.setSource(shared, 'Niño', false);
   assert.deepEqual(shared.sources[0].slice(3, 5), ['stale', '6 h ago']);
 });
+
+// 29 Dec 2026, 14:52 UTC: NCEI timed out and both ERDDAP hosts failed to connect.
+const card = () => ({ sources: [['DMI (IOD)', 'a', 'b', 'live', 'just now', new Date(NOW - 13 * 3600000).toISOString()]],
+                      drivers: [{ key: 'iod', value: '+0.00°C', asOf: '2026-12-27' }] });
+const allDown = (u) => u.includes('psl.noaa.gov') ? [200, PSL_DEAD] : new TypeError('fetch failed');
+
+test('a short NOAA outage: the later try in the same run brings the IOD back', () => at(async () => {
+  let down = true; const waits = [], real = M.pause.ms;
+  M.pause.ms = async (ms) => { waits.push(ms); if (ms >= 300000) down = false; };
+  net(u => down ? allDown(u) : isNcei(u) ? [200, NCEI] : [500, '']);
+  const data = card();
+  await M.runDriver(data, 'iod', 'DMI', M.fetchDMI);
+  assert.equal(data.sources[0][3], 'stale');
+  await M.retryIodLater(data);
+  M.pause.ms = real;
+  assert.deepEqual(data.sources[0].slice(3, 5), ['live', 'just now']);
+  assert.equal(data.drivers[0].asOf, '2026-12-25');
+  assert.equal(waits.filter(w => w >= 300000).length, 1, 'stops as soon as one try works');
+}));
+
+test('a long outage still ends stale, with the old value, its date and its true age', () => at(async () => {
+  net(allDown);
+  const data = card();
+  await M.runDriver(data, 'iod', 'DMI', M.fetchDMI);
+  await M.retryIodLater(data);
+  assert.deepEqual(data.sources[0].slice(3, 5), ['stale', '13 h ago']);
+  assert.equal(data.drivers[0].value, '+0.00°C');
+  assert.equal(data.drivers[0].asOf, '2026-12-27');
+}));
+
+test('a healthy run waits for nothing', () => at(async () => {
+  net(u => isNcei(u) ? [200, NCEI] : [500, '']);
+  const data = card();
+  await M.runDriver(data, 'iod', 'DMI', M.fetchDMI);
+  const n = calls.length;
+  await M.retryIodLater(data);
+  assert.equal(calls.length, n);
+}));
