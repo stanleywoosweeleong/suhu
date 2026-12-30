@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-30T05:52:31.006Z",
+  "generated": "2026-12-30T13:58:03.033Z",
   "snapshotDate": "30 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -489,7 +489,7 @@
       "NOAA PSL · BoM",
       "live",
       "just now",
-      "2026-12-30T05:52:32.637Z"
+      "2026-12-30T13:58:03.773Z"
     ],
     [
       "ENSO flavor (EP/CP)",
@@ -497,7 +497,7 @@
       "NOAA CPC ERSSTv5",
       "live",
       "just now",
-      "2026-12-30T05:52:32.745Z"
+      "2026-12-30T13:58:03.820Z"
     ],
     [
       "Heat content (WWV)",
@@ -505,7 +505,7 @@
       "T300",
       "live",
       "just now",
-      "2026-12-30T05:52:32.828Z"
+      "2026-12-30T13:58:04.188Z"
     ],
     [
       "SOI",
@@ -513,7 +513,7 @@
       "NOAA CPC",
       "live",
       "just now",
-      "2026-12-30T05:52:33.430Z"
+      "2026-12-30T13:58:04.677Z"
     ],
     [
       "Trade winds (850 hPa)",
@@ -521,7 +521,7 @@
       "CDAS reanalysis",
       "live",
       "just now",
-      "2026-12-30T05:52:33.536Z"
+      "2026-12-30T13:58:04.722Z"
     ],
     [
       "OLR (dateline)",
@@ -529,7 +529,7 @@
       "NOAA PSL",
       "live",
       "just now",
-      "2026-12-30T05:52:33.644Z"
+      "2026-12-30T13:58:04.772Z"
     ],
     [
       "DMI (IOD)",
@@ -537,7 +537,7 @@
       "NOAA PSL monthly",
       "live",
       "just now",
-      "2026-12-30T05:52:34.879Z"
+      "2026-12-30T13:58:05.131Z"
     ],
     [
       "MJO (RMM)",
@@ -545,7 +545,7 @@
       "Australia BoM RMM",
       "live",
       "just now",
-      "2026-12-30T05:52:35.131Z"
+      "2026-12-30T13:58:05.545Z"
     ]
   ],
   "outlook": {
