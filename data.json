@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-29T23:21:29.418Z",
-  "snapshotDate": "29 December 2026",
+  "generated": "2026-12-30T04:38:19.357Z",
+  "snapshotDate": "30 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
     "tone": "warm",
@@ -489,7 +489,7 @@
       "NOAA PSL · BoM",
       "live",
       "just now",
-      "2026-12-29T23:21:30.886Z"
+      "2026-12-30T04:38:20.382Z"
     ],
     [
       "ENSO flavor (EP/CP)",
@@ -497,7 +497,7 @@
       "NOAA CPC ERSSTv5",
       "live",
       "just now",
-      "2026-12-29T23:21:30.938Z"
+      "2026-12-30T04:38:20.434Z"
     ],
     [
       "Heat content (WWV)",
@@ -505,7 +505,7 @@
       "T300",
       "live",
       "just now",
-      "2026-12-29T23:21:31.341Z"
+      "2026-12-30T04:38:20.835Z"
     ],
     [
       "SOI",
@@ -513,7 +513,7 @@
       "NOAA CPC",
       "live",
       "just now",
-      "2026-12-29T23:21:31.860Z"
+      "2026-12-30T04:38:21.578Z"
     ],
     [
       "Trade winds (850 hPa)",
@@ -521,7 +521,7 @@
       "CDAS reanalysis",
       "live",
       "just now",
-      "2026-12-29T23:21:31.910Z"
+      "2026-12-30T04:38:21.628Z"
     ],
     [
       "OLR (dateline)",
@@ -529,7 +529,7 @@
       "NOAA PSL",
       "live",
       "just now",
-      "2026-12-29T23:21:31.961Z"
+      "2026-12-30T04:38:21.678Z"
     ],
     [
       "DMI (IOD)",
@@ -537,7 +537,7 @@
       "NOAA PSL monthly",
       "live",
       "just now",
-      "2026-12-29T23:21:32.249Z"
+      "2026-12-30T04:38:22.099Z"
     ],
     [
       "MJO (RMM)",
@@ -545,7 +545,7 @@
       "Australia BoM RMM",
       "live",
       "just now",
-      "2026-12-29T23:21:32.704Z"
+      "2026-12-30T04:38:22.551Z"
     ]
   ],
   "outlook": {
