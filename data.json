@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-31T14:13:36.645Z",
+  "generated": "2026-12-31T23:21:31.759Z",
   "snapshotDate": "31 December 2026",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -115,32 +115,27 @@
     },
     {
       "key": "iod",
-      "value": "+0.08°C",
+      "value": "+0.16°C",
       "cls": "s-neu",
       "status": "Neutral",
-      "gauge": 53.82531914893617,
+      "gauge": 57.953510638297885,
       "gcol": "var(--neutral)",
-      "src": "DMI computed from NOAA OISST — 2026-12-29 (nrt/ncei)",
+      "src": "DMI computed from NOAA OISST — 2026-12-30 (nrt/coastwatch)",
       "hist": [],
-      "asOf": "2026-12-29",
+      "asOf": "2026-12-30",
       "adviceOk": true,
       "computed": true
     },
     {
       "key": "mjo",
-      "value": "Ph 7 · 0.8",
+      "value": "Ph 7 · 0.9",
       "cls": "s-neu",
       "status": "Weak · little MJO influence",
-      "gauge": 38.25,
+      "gauge": 38.7,
       "gcol": "var(--neutral)",
       "phase": 7,
-      "amp": 0.85,
+      "amp": 0.86,
       "track": [
-        {
-          "rmm1": 0.896,
-          "rmm2": -0.04,
-          "amp": 0.9
-        },
         {
           "rmm1": 0.719,
           "rmm2": 0.195,
@@ -317,28 +312,33 @@
           "amp": 0.54
         },
         {
-          "rmm1": 0.195,
-          "rmm2": 0.613,
-          "amp": 0.64
+          "rmm1": 0.214,
+          "rmm2": 0.63,
+          "amp": 0.67
         },
         {
-          "rmm1": 0.037,
-          "rmm2": 0.7,
-          "amp": 0.7
+          "rmm1": 0.079,
+          "rmm2": 0.708,
+          "amp": 0.71
         },
         {
-          "rmm1": -0.106,
-          "rmm2": 0.776,
-          "amp": 0.78
+          "rmm1": -0.037,
+          "rmm2": 0.774,
+          "amp": 0.77
         },
         {
-          "rmm1": -0.17,
-          "rmm2": 0.833,
-          "amp": 0.85
+          "rmm1": -0.077,
+          "rmm2": 0.821,
+          "amp": 0.82
+        },
+        {
+          "rmm1": -0.112,
+          "rmm2": 0.849,
+          "amp": 0.86
         }
       ],
-      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-12-26",
-      "asOf": "2026-12-26"
+      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-12-27",
+      "asOf": "2026-12-27"
     },
     {
       "key": "flavor",
@@ -489,7 +489,7 @@
       "NOAA PSL · BoM",
       "live",
       "just now",
-      "2026-12-31T14:13:37.778Z"
+      "2026-12-31T23:21:32.472Z"
     ],
     [
       "ENSO flavor (EP/CP)",
@@ -497,7 +497,7 @@
       "NOAA CPC ERSSTv5",
       "live",
       "just now",
-      "2026-12-31T14:13:37.844Z"
+      "2026-12-31T23:21:32.520Z"
     ],
     [
       "Heat content (WWV)",
@@ -505,7 +505,7 @@
       "T300",
       "live",
       "just now",
-      "2026-12-31T14:13:38.163Z"
+      "2026-12-31T23:21:32.890Z"
     ],
     [
       "SOI",
@@ -513,7 +513,7 @@
       "NOAA CPC",
       "live",
       "just now",
-      "2026-12-31T14:13:38.720Z"
+      "2026-12-31T23:21:33.346Z"
     ],
     [
       "Trade winds (850 hPa)",
@@ -521,7 +521,7 @@
       "CDAS reanalysis",
       "live",
       "just now",
-      "2026-12-31T14:13:38.781Z"
+      "2026-12-31T23:21:33.392Z"
     ],
     [
       "OLR (dateline)",
@@ -529,15 +529,15 @@
       "NOAA PSL",
       "live",
       "just now",
-      "2026-12-31T14:13:38.848Z"
+      "2026-12-31T23:21:33.441Z"
     ],
     [
       "DMI (IOD)",
       "NOAA OISST (computed)",
       "NOAA PSL monthly",
-      "stale",
-      "15 h ago",
-      "2026-12-30T23:27:51.850Z"
+      "live",
+      "just now",
+      "2026-12-31T23:23:08.863Z"
     ],
     [
       "MJO (RMM)",
@@ -545,7 +545,7 @@
       "Australia BoM RMM",
       "live",
       "just now",
-      "2026-12-31T14:15:15.721Z"
+      "2026-12-31T23:23:09.308Z"
     ]
   ],
   "outlook": {
