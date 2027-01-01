@@ -264,6 +264,7 @@ function ageDays(ts) { return ts > 0 ? Math.round((Date.now() - ts) / 86400000) 
 // previous value and flags the source, so the card shows a ⚠ stale chip instead
 // of quietly presenting an old number as today's.
 const MAX_AGE_DAYS = {
+  iodSaved:    3,   // a reading saved by the ENSO Monitor app; must be as new as NOAA's own
   iodWeekly:  21,   // our computed weekly DMI (was: BoM's weekly scrape)
   // PSL's monthly DMI is HadISST-derived and normally runs TWO TO THREE months
   // behind: on 15 Aug 2026 its newest real month was 2026-05, i.e. 92 days old.
@@ -510,7 +511,7 @@ const DMI_SOURCES = [
 // two names for ERDDAP servers that share one IP BLACKLIST, so they were never
 // independent of each other. GitHub lends each run a random shared address, and
 // some of those addresses are on the list because of other people's traffic.
-// About one run in three (19 of 53 in December) drew a blocked address and got, from both hosts:
+// About one run in three (18 of 55 this December) drew a blocked address and got, from both hosts:
 //
 //   HTTP 403 "Your IP address is on this ERDDAP's request blacklist."
 //
@@ -629,11 +630,29 @@ async function dmiFromNcei(now = Date.now()) {
   throw new Error('nothing usable in the last ' + NCEI_BACK_DAYS + ' days (' + why + ')');
 }
 
+// Last daily route: the ENSO Monitor app's saved reading. Its own job runs at other
+// times, on other machines, and computes the same DMI from the same NOAA grid
+// with the same boxes, so it often holds the newest day when this run's machine
+// is blocked. On 31 Dec 2026 NCEI's data service was down for hours and this job
+// went stale twice while that file held the newest day NOAA had posted.
+// It is a saved number, so it must prove it is current: NOAA's newest day is
+// normally 1 to 2 days back, and anything older than 3 is refused.
+const ENSO_DMI_URL = 'https://stanleywoosweeleong.github.io/enso/data/dmi.json';
+async function dmiFromEnsoMonitor() {
+  const j = JSON.parse(await getText(ENSO_DMI_URL + '?t=' + Date.now()));
+  if (!j || j.ok !== true || j.computed !== true || typeof j.value !== 'number' || !(Math.abs(j.value) < 6)) throw new Error('no usable reading');
+  const ts = Date.parse(String(j.date) + 'T12:00:00Z');
+  if (!(Number.isFinite(ts) && ts <= Date.now())) throw new Error('bad date ' + j.date);
+  const days = (Date.now() - ts) / 86400000;
+  if (days > MAX_AGE_DAYS.iodSaved) throw new Error('its reading for ' + j.date + ' is over ' + MAX_AGE_DAYS.iodSaved + ' days old');
+  return { value: j.value, date: j.date, source: 'saved', host: 'enso-monitor', saved: true };
+}
+
 // Returns { dmi, tried }: `tried` says why each source before it was passed over.
 async function computeDMI() {
   const tried = [];
   const skip = (tag, e) => {
-    const line = tag + ': ' + e.message;
+    const line = tag + ': ' + e.message + (e.cause && e.cause.code ? ' (' + e.cause.code + ')' : '');
     tried.push(line);
     console.warn('WARN DMI source ' + line);
   };
@@ -642,24 +661,33 @@ async function computeDMI() {
 
   // One request spans both boxes. ERDDAP rate-limits, so keep it to one.
   const q = encodeURIComponent('anom[(last)][(0.0)][(-10):8:(10)][(50):8:(110)]');
-  for (const set of OISST_SETS) {
+  let blocked = false;
+  const erddap = async (set) => {
     for (const host of OISST_HOSTS) {
-      const tag = set.name + '/' + host.name;
+      if (blocked) return null;
       try {
         const g = parseErddapGrid(await getText(host.base + set.id + '.csv0?' + q));
-        return { dmi: dmiFromRows(g.rows, g.date, set.name, host.name), tried };
+        return dmiFromRows(g.rows, g.date, set.name, host.name);
       } catch (e) {
-        skip(tag, e);
+        skip(set.name + '/' + host.name, e);
         // Blocked address: the hosts share one blacklist, so the rest will say
         // the same, and more requests from a blocked address only look worse.
-        if (e.message === 'HTTP 403') return { dmi: null, tried };
+        if (e.message === 'HTTP 403') blocked = true;
       }
     }
-  }
-  return { dmi: null, tried };
+    return null;
+  };
+  let dmi = await erddap(OISST_SETS[0]);
+  if (dmi) return { dmi, tried };
+  try { return { dmi: await dmiFromEnsoMonitor(), tried }; }
+  catch (e) { skip('saved/enso-monitor', e); }
+  dmi = await erddap(OISST_SETS[1]);      // the final product, two weeks behind
+  return { dmi, tried };
 }
 
-async function fetchDMI() {
+// `held` is the date of the reading already on the card. A source that answers
+// with an older day than that has nothing to add, so it never replaces it.
+async function fetchDMI(held) {
   // PRIMARY: our own weekly DMI from OISST. See computeDMI above for why the
   // BoM scrape was removed rather than repaired.
   let tried = [];
@@ -668,11 +696,15 @@ async function fetchDMI() {
     tried = r.tried;
     if (d) {
       const age = ageDays(Date.parse(d.date + 'T12:00:00Z'));
+      if (held && d.date < held) {
+        tried.push('computed DMI ' + d.date + ' (' + d.source + '/' + d.host + ') is older than the ' + held + ' reading already held');
+        throw new Error('nothing newer than ' + held);
+      }
       if (age <= MAX_AGE_DAYS.iodWeekly) {
         const [status, cls, gcol, gauge] = classifyDMI(d.value);
         return { patch: {
           value: fmt(d.value, 2) + '\u00b0C', status, cls, gcol, gauge,
-          src: 'DMI computed from NOAA OISST \u2014 ' + d.date + ' (' + d.source + '/' + d.host + ')',
+          src: 'DMI computed from NOAA OISST \u2014 ' + d.date + (d.saved ? ' (saved by ENSO Monitor)' : ' (' + d.source + '/' + d.host + ')'),
           asOf: d.date, adviceOk: true, computed: true,
           hist: []
         }, srcNames: ['NOAA OISST (computed)', 'NOAA PSL monthly'] };
@@ -1054,6 +1086,30 @@ function applyNarrative(data, anom, dmi, month, trend) {
   data.regions = regions;
 }
 
+// Date of the daily reading on the card now (a monthly fallback has none).
+function heldIodDate(data) {
+  const c = data.drivers.find(d => d.key === 'iod');
+  return c && c.computed && /^\d{4}-\d{2}-\d{2}$/.test(c.asOf || '') ? c.asOf : null;
+}
+
+// ---- second chance for the IOD --------------------------------------------
+// The next scheduled run is 6 to 9 hours away, so one bad minute at NOAA used
+// to leave the IOD stale for most of a day. On 29 Dec 2026 at 14:52 UTC both
+// NOAA centres were unreachable for under two minutes of trying, then the next
+// run was fine. So a failed IOD gets two more tries later in the same run. If
+// those fail as well the row stays stale, as it should.
+const IOD_LATER_TRIES_MIN = [5, 15];
+async function retryIodLater(data) {
+  const row = data.sources.find(s => s[0].startsWith('DMI'));
+  for (const min of IOD_LATER_TRIES_MIN) {
+    if (!row || !FAILED_ROWS.has(row)) return;
+    console.warn('WARN iod: trying again in ' + min + ' min');
+    await pause.ms(min * 60000);
+    FAILED_ROWS.delete(row);
+    await runDriver(data, 'iod', 'DMI', () => fetchDMI(heldIodDate(data)));
+  }
+}
+
 // ---- main -----------------------------------------------------------------
 async function main() {
   const data = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -1081,7 +1137,7 @@ async function main() {
   await runDriver(data, 'soi', 'SOI', fetchSOI);
   await runDriver(data, 'wind', 'Trade winds', fetchWind);
   await runDriver(data, 'olr', 'OLR', fetchOLR);
-  await runDriver(data, 'iod', 'DMI', fetchDMI);
+  await runDriver(data, 'iod', 'DMI', () => fetchDMI(heldIodDate(data)));
   await runDriver(data, 'mjo', 'MJO', fetchMJO);
 
   // NOAA's monthly bulletin. On failure keep the last one; the page applies the
@@ -1090,6 +1146,8 @@ async function main() {
     data.outlook = await fetchOutlook();
     console.log('OK  outlook: ' + data.outlook.status + ' (' + data.outlook.issued + ', next ' + data.outlook.next + ', via ' + data.outlook.via + ')');
   } catch (e) { console.error('ERR outlook failed, keeping last value: ' + e.message); }
+
+  await retryIodLater(data);   // before the narrative, which uses the IOD
 
   // National narrative from the live ENSO sign + IOD + monsoon month
   try {
@@ -1127,4 +1185,4 @@ if (require.main === module) {
   main().catch(e => { console.error('fatal', e); process.exit(1); });
 }
 
-module.exports = { main, fetchDMI, computeDMI, dmiFromNcei, parseThreddsGrid, parseErddapGrid, setSource, pause, fetchOutlook, latestMonthly, latestCpcStd, parseWeeklyNino, parseErsstNino, buildNinoCard, weekTs, classifyNino, classifySOI, classifyDMI, classifyMJO, classifyWWV, classifyWind, classifyOLR, classifyFlavor, fmt };
+module.exports = { heldIodDate, main, runDriver, retryIodLater, fetchDMI, computeDMI, dmiFromNcei, parseThreddsGrid, parseErddapGrid, setSource, pause, fetchOutlook, latestMonthly, latestCpcStd, parseWeeklyNino, parseErsstNino, buildNinoCard, weekTs, classifyNino, classifySOI, classifyDMI, classifyMJO, classifyWWV, classifyWind, classifyOLR, classifyFlavor, fmt };
