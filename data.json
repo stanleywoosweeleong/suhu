@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T06:19:51.125Z",
+  "generated": "2027-01-01T19:41:27.481Z",
   "snapshotDate": "1 January 2027",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -128,19 +128,14 @@
     },
     {
       "key": "mjo",
-      "value": "Ph 7 · 0.9",
+      "value": "Ph 7 · 0.8",
       "cls": "s-neu",
       "status": "Weak · little MJO influence",
-      "gauge": 38.7,
+      "gauge": 34.65,
       "gcol": "var(--neutral)",
       "phase": 7,
-      "amp": 0.86,
+      "amp": 0.77,
       "track": [
-        {
-          "rmm1": 0.719,
-          "rmm2": 0.195,
-          "amp": 0.75
-        },
         {
           "rmm1": 0.571,
           "rmm2": 0.523,
@@ -317,28 +312,33 @@
           "amp": 0.67
         },
         {
-          "rmm1": 0.079,
-          "rmm2": 0.708,
-          "amp": 0.71
+          "rmm1": 0.02,
+          "rmm2": 0.681,
+          "amp": 0.68
         },
         {
-          "rmm1": -0.037,
-          "rmm2": 0.774,
+          "rmm1": -0.088,
+          "rmm2": 0.735,
+          "amp": 0.74
+        },
+        {
+          "rmm1": -0.129,
+          "rmm2": 0.77,
+          "amp": 0.78
+        },
+        {
+          "rmm1": -0.165,
+          "rmm2": 0.785,
+          "amp": 0.8
+        },
+        {
+          "rmm1": -0.115,
+          "rmm2": 0.764,
           "amp": 0.77
-        },
-        {
-          "rmm1": -0.077,
-          "rmm2": 0.821,
-          "amp": 0.82
-        },
-        {
-          "rmm1": -0.112,
-          "rmm2": 0.849,
-          "amp": 0.86
         }
       ],
-      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-12-27",
-      "asOf": "2026-12-27"
+      "src": "NOAA PSL ROMI (OLR-based, RMM-equivalent per Kiladis 2014) · 2026-12-28",
+      "asOf": "2026-12-28"
     },
     {
       "key": "flavor",
@@ -489,7 +489,7 @@
       "NOAA PSL · BoM",
       "live",
       "just now",
-      "2027-01-01T06:19:52.476Z"
+      "2027-01-01T19:41:29.234Z"
     ],
     [
       "ENSO flavor (EP/CP)",
@@ -497,7 +497,7 @@
       "NOAA CPC ERSSTv5",
       "live",
       "just now",
-      "2027-01-01T06:19:52.558Z"
+      "2027-01-01T19:41:29.349Z"
     ],
     [
       "Heat content (WWV)",
@@ -505,7 +505,7 @@
       "T300",
       "live",
       "just now",
-      "2027-01-01T06:19:52.823Z"
+      "2027-01-01T19:41:29.429Z"
     ],
     [
       "SOI",
@@ -513,7 +513,7 @@
       "NOAA CPC",
       "live",
       "just now",
-      "2027-01-01T06:19:53.398Z"
+      "2027-01-01T19:41:30.110Z"
     ],
     [
       "Trade winds (850 hPa)",
@@ -521,7 +521,7 @@
       "CDAS reanalysis",
       "live",
       "just now",
-      "2027-01-01T06:19:53.477Z"
+      "2027-01-01T19:41:30.217Z"
     ],
     [
       "OLR (dateline)",
@@ -529,7 +529,7 @@
       "NOAA PSL",
       "live",
       "just now",
-      "2027-01-01T06:19:53.560Z"
+      "2027-01-01T19:41:30.326Z"
     ],
     [
       "DMI (IOD)",
@@ -537,7 +537,7 @@
       "NOAA PSL monthly",
       "live",
       "just now",
-      "2027-01-01T06:21:30.040Z"
+      "2027-01-01T19:43:06.933Z"
     ],
     [
       "MJO (RMM)",
@@ -545,7 +545,7 @@
       "Australia BoM RMM",
       "live",
       "just now",
-      "2027-01-01T06:21:30.301Z"
+      "2027-01-01T19:43:07.223Z"
     ]
   ],
   "outlook": {
