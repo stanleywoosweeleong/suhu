@@ -135,3 +135,55 @@ test('a healthy run waits for nothing', () => at(async () => {
   await M.retryIodLater(data);
   assert.equal(calls.length, n);
 }));
+
+// 31 Dec 2026, 14:13 UTC: NCEI's data service hung, ERDDAP was out of reach, and
+// the ENSO Monitor app held the newest day NOAA had posted (29 Dec).
+const isEnso = (u) => u.includes('/enso/data/dmi.json');
+const saved = (o) => JSON.stringify({ ok: true, computed: true, value: 0.08, date: '2026-12-25', ...o });
+const onlyEnso = (body) => (u) => isEnso(u) ? [200, body] : allDown(u);
+const noWait = async () => { const real = M.pause.ms, w = []; M.pause.ms = async (ms) => { w.push(ms); }; return { w, undo: () => { M.pause.ms = real; } }; };
+
+test('both NOAA routes out: the ENSO Monitor reading is used, with its own date and name', () => at(async () => {
+  net(onlyEnso(saved()));
+  const { patch } = await M.fetchDMI('2026-12-25');
+  assert.equal(patch.value, '+0.08°C');
+  assert.equal(patch.asOf, '2026-12-25');
+  assert.match(patch.src, /2026-12-25 \(saved by ENSO Monitor\)/);
+}));
+
+test('NCEI down and this machine on the blacklist: the saved reading is used too', () => at(async () => {
+  net(u => isEnso(u) ? [200, saved()] : isErd(u) ? [403, BLOCKED] : allDown(u));
+  assert.equal((await M.fetchDMI()).patch.asOf, '2026-12-25');
+  assert.equal(calls.filter(isErd).length, 1);
+}));
+
+test('a direct NOAA reading always wins over the saved one', () => at(async () => {
+  net(u => isNcei(u) ? [503, ''] : isErd(u) ? [200, ERDDAP] : [200, saved({ value: 9 })]);
+  assert.equal((await M.fetchDMI()).patch.value, '+0.20°C');
+  assert.equal(calls.filter(isEnso).length, 0);
+}));
+
+test('a saved reading that is old, broken or from the future is refused', () => at(async () => {
+  for (const bad of [saved({ date: '2026-12-23' }), saved({ date: '2026-12-30' }), saved({ date: 'x' }), saved({ ok: false }),
+                     saved({ value: null }), saved({ value: '0.1' }), saved({ computed: false }), '<html>', 'null']) {
+    net(onlyEnso(bad));
+    await assert.rejects(M.fetchDMI(), /saved\/enso-monitor/, bad);
+  }
+}));
+
+test('an older day never replaces a newer one on the card', () => at(async () => {
+  net(onlyEnso(saved({ date: '2026-12-25' })));
+  await assert.rejects(M.fetchDMI('2026-12-26'), /older than the 2026-12-26 reading already held/);
+  net(u => isErd(u) && u.includes('Oisst21Agg') ? [200, ERDDAP.replaceAll('2026-12-25T', '2026-12-10T')] : allDown(u));
+  await assert.rejects(M.fetchDMI('2026-12-25'), /older than/);
+  assert.equal((await M.fetchDMI(null)).patch.asOf, '2026-12-10', 'with nothing held it is still better than nothing');
+}));
+
+test('whole run: card stays live through the 31 Dec outage, without waiting 20 minutes', () => at(async () => {
+  const z = await noWait(); net(onlyEnso(saved()));
+  const data = { ...card() }; data.drivers[0] = { key: 'iod', value: '+0.08°C', asOf: '2026-12-25', computed: true };
+  await M.runDriver(data, 'iod', 'DMI', () => M.fetchDMI(M.heldIodDate(data)));
+  await M.retryIodLater(data); z.undo();
+  assert.equal(data.sources[0][3], 'live');
+  assert.equal(z.w.filter(w => w >= 300000).length, 0);
+}));
