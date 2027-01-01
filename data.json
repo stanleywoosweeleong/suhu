@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T03:15:36.518Z",
+  "generated": "2027-01-01T06:19:51.125Z",
   "snapshotDate": "1 January 2027",
   "note": "Seed only. Overwritten by fetch-data.js on each scheduled run. Values here are a past snapshot, so every source ships flagged 'stale' — the app shows a stale chip until the pipeline has actually run. Card labels (name/heading/interpretation) live in DRV in index.html and the rules table is computed live by ruleRows(); neither is stored here, so neither can go stale.",
   "banner": {
@@ -118,9 +118,9 @@
       "value": "+0.16°C",
       "cls": "s-neu",
       "status": "Neutral",
-      "gauge": 57.953510638297885,
+      "gauge": 58,
       "gcol": "var(--neutral)",
-      "src": "DMI computed from NOAA OISST — 2026-12-30 (nrt/coastwatch)",
+      "src": "DMI computed from NOAA OISST — 2026-12-30 (saved by ENSO Monitor)",
       "hist": [],
       "asOf": "2026-12-30",
       "adviceOk": true,
@@ -489,7 +489,7 @@
       "NOAA PSL · BoM",
       "live",
       "just now",
-      "2027-01-01T03:15:38.821Z"
+      "2027-01-01T06:19:52.476Z"
     ],
     [
       "ENSO flavor (EP/CP)",
@@ -497,7 +497,7 @@
       "NOAA CPC ERSSTv5",
       "live",
       "just now",
-      "2027-01-01T03:15:38.917Z"
+      "2027-01-01T06:19:52.558Z"
     ],
     [
       "Heat content (WWV)",
@@ -505,7 +505,7 @@
       "T300",
       "live",
       "just now",
-      "2027-01-01T03:15:39.150Z"
+      "2027-01-01T06:19:52.823Z"
     ],
     [
       "SOI",
@@ -513,7 +513,7 @@
       "NOAA CPC",
       "live",
       "just now",
-      "2027-01-01T03:15:39.552Z"
+      "2027-01-01T06:19:53.398Z"
     ],
     [
       "Trade winds (850 hPa)",
@@ -521,7 +521,7 @@
       "CDAS reanalysis",
       "live",
       "just now",
-      "2027-01-01T03:15:39.651Z"
+      "2027-01-01T06:19:53.477Z"
     ],
     [
       "OLR (dateline)",
@@ -529,7 +529,7 @@
       "NOAA PSL",
       "live",
       "just now",
-      "2027-01-01T03:15:39.751Z"
+      "2027-01-01T06:19:53.560Z"
     ],
     [
       "DMI (IOD)",
@@ -537,7 +537,7 @@
       "NOAA PSL monthly",
       "live",
       "just now",
-      "2027-01-01T03:17:15.117Z"
+      "2027-01-01T06:21:30.040Z"
     ],
     [
       "MJO (RMM)",
@@ -545,7 +545,7 @@
       "Australia BoM RMM",
       "live",
       "just now",
-      "2027-01-01T03:17:15.453Z"
+      "2027-01-01T06:21:30.301Z"
     ]
   ],
   "outlook": {
