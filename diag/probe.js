@@ -1,17 +1,14 @@
-// Temporary diagnostic, round 3: run the repaired code on several runners.
-const M = require('../fetch-data.js');
-const real = fetch; const log = [];
-globalThis.fetch = async (u, o) => { const r = await real(u, o); const b = await r.text(); log.push([String(u), r.status, b]); return new Response(b, { status: r.status }); };
-(async () => {
-  const cw = await fetch('https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg.csv0?' + encodeURIComponent('anom[(last)][(0.0)][(-10):8:(10)][(50):8:(110)]'));
-  console.log('R| old route:', cw.status);
-  const csv = log[0][2]; log.length = 0;
-  const r = await M.fetchDMI();
-  console.log('R| fetchDMI:', JSON.stringify(r));
-  const c = await M.dmiFromNcei(); console.log('R| ncei raw:', JSON.stringify(c));
-  if (cw.status === 200) { const g = M.parseErddapGrid(csv); const t = M.parseThreddsGrid(log[log.length - 1][2]);
-    const k = x => x.lat + ',' + x.lon; const a = new Map(g.rows.map(x => [k(x), x.v]));
-    console.log('R| cells erddap', g.date, g.rows.length, 'ncei', t.date, t.rows.length, 'max diff', Math.max(...t.rows.map(x => Math.abs(x.v - a.get(k(x))))));
-    console.log('R| CSV64 ' + require('zlib').gzipSync(csv).toString('base64')); }
-  console.log('R| NC64 ' + require('zlib').gzipSync(log[log.length - 1][2]).toString('base64'));
-})().catch(e => { console.log('R| THREW', e.message); process.exit(1); });
+// Temporary diagnostic, round 4: who can reach which NOAA centre right now, and how does it fail?
+const d = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+const E = encodeURIComponent;
+const U = {
+  ncei: 'https://www.ncei.noaa.gov/thredds/dodsC/OisstBase/NetCDF/V2.1/AVHRR/' + d(3).slice(0, 6) + '/oisst-avhrr-v02r01.' + d(3) + '_preliminary.nc.ascii?' + E('anom[0:1:0][0:1:0][320:8:400][200:8:440]'),
+  nceihome: 'https://www.ncei.noaa.gov/robots.txt',
+  coastwatch: 'https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg.csv0?' + E('anom[(last)][(0.0)][(-10):8:(10)][(50):8:(110)]'),
+  cpc: 'https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices',
+  enso: 'https://stanleywoosweeleong.github.io/enso/data/dmi.json',
+};
+(async () => { for (const k in U) { const t = Date.now(); let o;
+  try { const r = await fetch(U[k], { signal: AbortSignal.timeout(25000), headers: { 'User-Agent': 'SUHU-monitor/1.0' } }); const b = await r.text(); o = 'HTTP ' + r.status + ' len=' + b.length; }
+  catch (e) { o = 'THROW ' + e.name + ' ' + e.message + ' cause=' + (e.cause ? (e.cause.code || e.cause.message) : ''); }
+  console.log('R|' + k + ' ' + (Date.now() - t) + 'ms ' + o); } })();
